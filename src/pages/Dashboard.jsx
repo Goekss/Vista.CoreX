@@ -29,6 +29,7 @@ import {
   createTrendPoint,
   createInitialTrendData,
   totalFromResponse,
+  firstFiniteNumber,
 } from '../components/dashboard/dashboardConstants';
 import StatCard from '../components/dashboard/StatCard';
 import ChartCard from '../components/dashboard/ChartCard';

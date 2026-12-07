@@ -2,19 +2,31 @@ import React, { useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useVikaChat } from '../../../hooks/useVikaChat';
+import { useVikaAktionen } from '../../../hooks/useVikaAktionen';
+import { usePermission } from '../../../hooks/usePermission';
 import { useLanguage } from '../../../hooks/useLanguage';
 import { getAvatarUrl } from '../../../api/axiosClient';
+import VikaAktionenPanel from './VikaAktionenPanel';
 import '../../../styles/VikaChat.css';
 
-export default function VikaChat({ raumId }) {
+export default function VikaChat() {
   const [inputText, setInputText] = useState('');
-  const { messages, isTyping, sendMessage, connected, status, clearMessages } = useVikaChat();
+  const [showAktionen, setShowAktionen] = useState(false);
+  const { messages, isTyping, streamingChunk, sendMessage, status } = useVikaChat();
+  const { isAdmin } = usePermission();
+  const {
+    aktionen,
+    anzahl: anzahlAktionen,
+    loading: aktionenLoading,
+    error: aktionenError,
+    busyId,
+    reload: reloadAktionen,
+    bestaetigen,
+    ablehnen,
+  } = useVikaAktionen();
   const { t } = useLanguage();
   const bodyRef = useRef(null);
   const inputRef = useRef(null);
-
-  // raumId'yi props'tan al veya fallback
-  const effectiveRaumId = raumId || '00000000-0000-0000-0000-000000000000';
 
   useEffect(() => {
     if (!isTyping && inputRef.current) {
@@ -69,10 +81,36 @@ export default function VikaChat({ raumId }) {
             </span>
           </div>
         </div>
-        <button className="vika-options-btn" title={t('common.settings', 'Ayarlar')}>
-          <i className="bi bi-three-dots"></i>
-        </button>
+        <div className="vika-header-actions">
+          {isAdmin && (
+            <button
+              type="button"
+              className={`vika-options-btn vika-approval-btn ${showAktionen ? 'active' : ''}`}
+              title={t('chat.vikaApprovals', 'Onaylar')}
+              onClick={() => setShowAktionen((prev) => !prev)}
+            >
+              <i className="bi bi-shield-check"></i>
+              {anzahlAktionen > 0 && <span className="vika-approval-badge">{anzahlAktionen}</span>}
+            </button>
+          )}
+          <button className="vika-options-btn" title={t('common.settings', 'Ayarlar')}>
+            <i className="bi bi-three-dots"></i>
+          </button>
+        </div>
       </div>
+
+      {isAdmin && showAktionen && (
+        <VikaAktionenPanel
+          aktionen={aktionen}
+          loading={aktionenLoading}
+          error={aktionenError}
+          busyId={busyId}
+          onBestaetigen={bestaetigen}
+          onAblehnen={ablehnen}
+          onReload={reloadAktionen}
+          onClose={() => setShowAktionen(false)}
+        />
+      )}
 
       <div className="vika-chat-body" ref={bodyRef}>
         {messages.length === 0 && (
@@ -111,6 +149,13 @@ export default function VikaChat({ raumId }) {
             )}
           </div>
         ))}
+        {isTyping && streamingChunk && (
+          <div className="vika-message bot">
+            <div className="vika-markdown-body">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{streamingChunk}</ReactMarkdown>
+            </div>
+          </div>
+        )}
         {isTyping && (
           <div className="vika-typing">
             <i className="bi bi-robot"></i>

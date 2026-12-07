@@ -28,6 +28,11 @@ export function useSignalR(hubPath, { onReceive = {}, autoStart = true } = {}) {
       .configureLogging(LogLevel.Error)
       .build();
 
+    // ViKA lokal CPU'da uzun düşünebilir (20-120 sn). Sunucu 15 sn'de bir ping atar;
+    // yine de kopma toleransını yükseltiyoruz ki uzun yanıtlar bağlantıyı düşürmesin.
+    connection.serverTimeoutInMilliseconds = 120000;
+    connection.keepAliveIntervalInMilliseconds = 15000;
+
     const scheduleRetry = () => {
       if (!autoStart || cancelled.current) return;
       if (retryTimerRef.current) return;

@@ -5,6 +5,9 @@ const STORAGE_KEY = 'vika.chat.messages';
 const MAX_PERSIST = 100; // son 100 mesaj saklanir
 const SEND_THROTTLE_MS = 800;
 
+// Backend oneri metni: "... Aktions-ID: <guid>. Es wurde noch nichts ausgeführt ..."
+const AKTION_ID_REGEX = /Aktions-ID:\s*([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})/;
+
 const loadMessages = () => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -47,17 +50,35 @@ export function useVikaChat() {
 
   const onReceive = useMemo(() => ({
     VikaAntwortChunk: (chunk) => {
-       setStreamingChunk(prev => prev + (chunk ?? ''));
+      // Chunk'lari senkron ref'te biriktir: React batching sirasinda son parca kaybolmasin.
+      streamingChunkRef.current += (chunk ?? '');
+      setStreamingChunk(streamingChunkRef.current);
     },
     VikaAntwortFertig: () => {
        const finalChunk = streamingChunkRef.current;
+       streamingChunkRef.current = '';
        if (finalChunk) {
-         setMessages(prev => [...prev, { role: 'bot', content: finalChunk }]);
+         const match = finalChunk.match(AKTION_ID_REGEX);
+         setMessages(prev => [...prev, {
+           role: 'bot',
+           content: finalChunk,
+           ...(match ? { aktionId: match[1] } : {}),
+         }]);
+         setStreamingChunk('');
+
+         // Onay paneli aninda yenilensin (backend aksiyonu "Offen" olarak kaydetti).
+         if (match && typeof window !== 'undefined') {
+           window.dispatchEvent(new CustomEvent('vika:aktionVorgeschlagen', {
+             detail: { aktionId: match[1] },
+           }));
+         }
+       } else {
          setStreamingChunk('');
        }
        setIsTyping(false);
     },
     VikaFehler: (errorMsg) => {
+       streamingChunkRef.current = '';
        setStreamingChunk('');
        setMessages(prev => [...prev, { role: 'bot', content: `**Hata:** ${errorMsg}`, isError: true }]);
        setIsTyping(false);
@@ -100,6 +121,8 @@ export function useVikaChat() {
 
      setMessages(prev => [...prev, { role: 'user', content: text }]);
      setLastSendAt(now);
+     streamingChunkRef.current = '';
+     setStreamingChunk('');
      setIsTyping(true);
      try {
        await invoke('FrageStellen', text);
@@ -114,5 +137,5 @@ export function useVikaChat() {
     try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
   }, []);
 
-  return { messages, isTyping, sendMessage, connected, status, clearMessages };
+  return { messages, isTyping, streamingChunk, sendMessage, connected, status, clearMessages };
 }

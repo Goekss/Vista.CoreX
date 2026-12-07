@@ -865,3 +865,227 @@
     max-height: calc(100vh - 84px);
   }
 }
+
+/* ============================================================
+   ViKA Freigabe-Panel (Human-in-the-Loop)
+   ============================================================ */
+
+.vika-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vika-approval-btn {
+  position: relative;
+}
+
+.vika-approval-btn.active {
+  background: var(--vk-surface);
+  color: var(--vk-accent);
+}
+
+.vika-approval-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--vk-error);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
+
+.vika-aktionen-panel {
+  border-bottom: 1px solid var(--vk-border);
+  background: var(--vk-bg-soft);
+  max-height: 45%;
+  display: flex;
+  flex-direction: column;
+}
+
+.vika-aktionen-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--vk-border-soft);
+}
+
+.vika-aktionen-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vk-text);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.vika-aktionen-count {
+  background: var(--vk-accent);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.vika-aktionen-header-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.vika-aktionen-icon-btn {
+  border: none;
+  background: transparent;
+  color: var(--vk-text-muted);
+  width: 26px;
+  height: 26px;
+  border-radius: var(--vk-radius-sm);
+  cursor: pointer;
+}
+
+.vika-aktionen-icon-btn:hover {
+  background: var(--vk-surface);
+  color: var(--vk-text);
+}
+
+.vika-aktionen-body {
+  overflow-y: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vika-aktionen-empty {
+  text-align: center;
+  color: var(--vk-text-muted);
+  font-size: 12px;
+  padding: 16px 8px;
+}
+
+.vika-aktionen-empty i {
+  font-size: 20px;
+  color: var(--vk-online);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.vika-aktionen-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--vk-error);
+  background: rgba(239, 68, 68, 0.08);
+  border-radius: var(--vk-radius-sm);
+  padding: 8px 10px;
+}
+
+.vika-aktionen-card {
+  background: var(--vk-bg-elevated);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-md);
+  padding: 9px 10px;
+  box-shadow: var(--vk-shadow-sm);
+}
+
+.vika-aktionen-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.vika-aktionen-typ {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vk-accent);
+  background: rgba(99, 102, 241, 0.1);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.vika-aktionen-time {
+  font-size: 10px;
+  color: var(--vk-text-faint);
+  white-space: nowrap;
+}
+
+.vika-aktionen-beschreibung {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--vk-text);
+  word-break: break-word;
+}
+
+.vika-aktionen-hint {
+  margin: 0 0 6px;
+  font-size: 11px;
+  color: var(--vk-warn);
+}
+
+.vika-aktionen-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.vika-btn-approve,
+.vika-btn-reject {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 8px;
+  border-radius: var(--vk-radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.vika-btn-approve {
+  background: var(--vk-online);
+  color: #fff;
+}
+
+.vika-btn-reject {
+  background: transparent;
+  border-color: var(--vk-border);
+  color: var(--vk-text-muted);
+}
+
+.vika-btn-reject:hover {
+  color: var(--vk-error);
+  border-color: var(--vk-error);
+}
+
+.vika-btn-approve:disabled,
+.vika-btn-reject:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.vika-spin {
+  display: inline-block;
+  animation: vika-spin 0.9s linear infinite;
+}
+
+@keyframes vika-spin {
+  to { transform: rotate(360deg); }
+}

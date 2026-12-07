@@ -20,7 +20,8 @@ import { projektApi } from '../api/projektApi';
 import { benutzerApi } from '../api/benutzerApi';
 import { useSignalR } from '../hooks/useSignalR';
 import { useLanguage } from '../hooks/useLanguage';
-import { parseApiError, ApiError } from '../api/errorHandler';
+import { ApiError } from '../api/errorHandler';
+import { ansprechpartnerApi } from '../api/ansprechpartnerApi';
 import { usePermission } from '../hooks/usePermission';
 
 const statusOptions = ['Offen', 'InBearbeitung', 'Geloest', 'Geschlossen'];
@@ -45,26 +46,6 @@ export default function Tickets() {
   const showToast = (text) => setToast({ show: true, text });
 
   // SignalR mesajları üst üste gelirse load()'u debounce et (500ms)
-  const reloadTimerRef = useRef(null);
-  const debouncedLoad = useCallback(() => {
-    if (reloadTimerRef.current) clearTimeout(reloadTimerRef.current);
-    reloadTimerRef.current = setTimeout(() => load(), 500);
-  }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => clearTimeout(reloadTimerRef.current), []);
-
-  useSignalR('/hubs/benachrichtigung', {
-    onReceive: {
-      TicketUpdated: () => {
-        debouncedLoad();
-        showToast(t('tickets.updated'));
-      },
-      NewNotification: (msg) => {
-        showToast(msg?.titel || msg?.inhalt || t('tickets.newNotification'));
-      },
-    },
-  });
-
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -81,6 +62,26 @@ export default function Tickets() {
     }
     setLoading(false);
   }, [page, search, t]);
+
+  const reloadTimerRef = useRef(null);
+  const debouncedLoad = useCallback(() => {
+    if (reloadTimerRef.current) clearTimeout(reloadTimerRef.current);
+    reloadTimerRef.current = setTimeout(() => load(), 500);
+  }, [load]);
+
+  useEffect(() => () => clearTimeout(reloadTimerRef.current), []);
+
+  useSignalR('/hubs/benachrichtigung', {
+    onReceive: {
+      TicketUpdated: () => {
+        debouncedLoad();
+        showToast(t('tickets.updated'));
+      },
+      NewNotification: (msg) => {
+        showToast(msg?.titel || msg?.inhalt || t('tickets.newNotification'));
+      },
+    },
+  });
 
   useEffect(() => { load(); }, [load]);
 
