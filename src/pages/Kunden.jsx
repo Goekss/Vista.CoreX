@@ -7,7 +7,9 @@ import ConfirmDialog from '../components/shared/ConfirmDialog';
 import KundeModal from '../components/kunden/KundeModal';
 import AnsprechpartnerModal from '../components/kunden/AnsprechpartnerModal';
 import KundeProjekteModal from '../components/kunden/KundeProjekteModal';
+import KundeFilialenModal from '../components/kunden/KundeFilialenModal';
 import { kundeApi } from '../api/kundeApi';
+import { filialeApi } from '../api/filialeApi';
 import { useLanguage } from '../hooks/useLanguage';
 import { ApiError } from '../api/errorHandler';
 import { usePermission } from '../hooks/usePermission';
@@ -36,6 +38,8 @@ export default function Kunden() {
   const [error, setError] = useState('');
   const [ansprechpartnerKunde, setAnsprechpartnerKunde] = useState(null);
   const [projekteKunde, setProjekteKunde] = useState(null);
+  const [filialenKunde, setFilialenKunde] = useState(null);
+  const [filialenAnzahl, setFilialenAnzahl] = useState({});
   const size = 20;
 
   // ---------- EFFECTS & CALLBACKS ----------
@@ -56,7 +60,25 @@ export default function Kunden() {
     setLoading(false);
   }, [page, search, t]);
 
-  useEffect(() => { load(); }, [load]);
+  // Filiale sayilari satirda gosterilir (Kunde -> Filiale). Fehler blockieren die Tabelle nicht.
+  const loadFilialenAnzahl = useCallback(async () => {
+    try {
+      const res = await filialeApi.getAll(1, 200);
+      const items = res.data?.items || res.data || [];
+      const map = {};
+      items.forEach((f) => {
+        map[f.kundeId] = (map[f.kundeId] || 0) + 1;
+      });
+      setFilialenAnzahl(map);
+    } catch (err) {
+      if (import.meta.env.DEV) console.error('[Kunden] Filialen load error:', err);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+    loadFilialenAnzahl();
+  }, [load, loadFilialenAnzahl]);
 
   // ---------- HANDLERS: SAVE, DELETE ----------
   const handleSave = async (formData) => {
@@ -114,6 +136,24 @@ export default function Kunden() {
     { key: 'nachname', label: t('kunden.lastName') },
     { key: 'email', label: t('auth.email') },
     { key: 'telefonMobil', label: t('kunden.phone') },
+    {
+      key: 'filialen',
+      label: t('kunden.filialen', 'Filialen'),
+      render: (row) => {
+        const anzahl = filialenAnzahl[row.id] ?? 0;
+        return (
+          <button
+            type="button"
+            className="kunden-action-btn info d-inline-flex align-items-center gap-1"
+            title={t('kunden.filialenVerwalten', 'Filialen verwalten')}
+            onClick={() => setFilialenKunde(row)}
+          >
+            <i className="bi bi-building" />
+            <span className="small">{anzahl}</span>
+          </button>
+        );
+      },
+    },
     {
       key: 'actions',
       label: t('common.actions'),
@@ -198,6 +238,14 @@ export default function Kunden() {
         <AnsprechpartnerModal
           kunde={ansprechpartnerKunde}
           onHide={() => setAnsprechpartnerKunde(null)}
+        />
+      )}
+
+      {filialenKunde && (
+        <KundeFilialenModal
+          kunde={filialenKunde}
+          onHide={() => setFilialenKunde(null)}
+          onChanged={loadFilialenAnzahl}
         />
       )}
 

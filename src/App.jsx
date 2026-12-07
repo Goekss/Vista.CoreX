@@ -12,7 +12,6 @@ import Benutzer from './pages/Benutzer';
 import Berichte from './pages/Berichte';
 import Abonnement from './pages/Abonnement';
 import Zahlung from './pages/Zahlung';
-import Filiale from './pages/Filiale';
 import NotFound from './pages/NotFound';
 
 function App() {
@@ -33,7 +32,6 @@ function App() {
         <Route path="projekte" element={<Projekte />} />
         <Route path="tickets" element={<Tickets />} />
         <Route path="chat" element={<Chat />} />
-        <Route path="filialen" element={<Filiale />} />
         {/* Sadece SuperAdmin ve Admin erişebilir */}
         <Route path="benutzer" element={
           <ProtectedRoute allowedRoles={['SuperAdmin', 'Admin', 'Manager']}>

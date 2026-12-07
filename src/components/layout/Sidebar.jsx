@@ -24,7 +24,6 @@ const navGroups = [
       { to: '/kunden',   labelKey: 'sidebar.kunden',   icon: 'bi-people-fill' },
       { to: '/projekte', labelKey: 'sidebar.projekte',  icon: 'bi-kanban-fill' },
       { to: '/tickets',  labelKey: 'sidebar.tickets',   icon: 'bi-ticket-detailed-fill' },
-      { to: '/filialen', labelKey: 'sidebar.filialen',  icon: 'bi-building' },
     ],
   },
   {
